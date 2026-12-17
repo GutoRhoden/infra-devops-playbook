@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Guia interativo com árvores de dependência, fluxos de DevOps, simulador de Troubleshooting e Lessons práticas para testes técnicos de Infraestrutura e Suporte." />
-  <title>Infra, Suporte &amp; DevOps Playbook — Árvores de Fluxo &amp; Troubleshooting</title>
+  <meta name="description" content="Playbook interativo completo para testes técnicos de Infraestrutura, Suporte Técnico, Cloud e DevOps: Árvore de 8 Camadas, 8 Simuladores de Troubleshooting, Simulador de Prova Técnica e Sala de Guerra Terminal." />
+  <title>Infra, Suporte, Cloud &amp; DevOps Playbook — Guia &amp; Simuladores</title>
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
@@ -15,11 +15,11 @@
         <div>
           <div class="eyebrow">
             <span class="dot" style="background: var(--primary);"></span>
-            Playbook Técnico • Infraestrutura, Suporte &amp; DevOps
+            Playbook Técnico v2.0 • 8 Camadas • 3 Simuladores Interativos • 10 Lessons
           </div>
-          <h1>Árvores de Fluxo, Troubleshooting &amp; Lessons</h1>
+          <h1>Infraestrutura, Suporte Técnico, Cloud &amp; DevOps</h1>
           <p class="subtitle">
-            Entenda <strong>de onde começa</strong>, <strong>o que puxa o quê</strong> e <strong>como diagnosticar em camadas</strong> — clique em qualquer nó para abrir detalhes, comandos e dicas de prova.
+            Explore <strong>de onde começa e o que puxa o quê</strong>, treine diagnóstico em <strong>8 árvores de decisão</strong>, resolva incidentes no <strong>Terminal Lab</strong> e teste seu nível no <strong>Simulador de Prova</strong>.
           </p>
         </div>
         <div class="btn-row">
@@ -32,19 +32,25 @@
       <!-- Navigation Tabs -->
       <nav role="tablist" aria-label="Seções do Playbook" class="scroll-strip">
         <button role="tab" aria-selected="true" data-tab="master" class="btn tab-btn">
-          1. Árvore Geral (Do Cabo à Nuvem)
+          1. Árvore Geral (8 Camadas)
         </button>
         <button role="tab" aria-selected="false" data-tab="devops" class="btn tab-btn">
-          2. Fluxo DevOps (Código → Produção)
+          2. Fluxo DevOps &amp; Cloud
         </button>
         <button role="tab" aria-selected="false" data-tab="troubleshoot" class="btn tab-btn">
-          3. Simulador de Troubleshooting
+          3. Troubleshooting (8 Cenários)
+        </button>
+        <button role="tab" aria-selected="false" data-tab="exam" class="btn tab-btn">
+          4. Simulador de Prova (24 Questões)
+        </button>
+        <button role="tab" aria-selected="false" data-tab="terminal" class="btn tab-btn">
+          5. Sala de Guerra (Terminal Lab)
         </button>
         <button role="tab" aria-selected="false" data-tab="cheatsheet" class="btn tab-btn">
-          4. Cola Rápida (Comandos &amp; Portas)
+          6. Cola Rápida (54 Itens)
         </button>
         <button role="tab" aria-selected="false" data-tab="lessons" class="btn tab-btn">
-          5. Trilha de Lessons (7 Aulas)
+          7. Lessons (10 Aulas)
         </button>
       </nav>
     </header>
@@ -52,15 +58,18 @@
     <!-- TAB 1: MASTER TREE -->
     <section id="panel-master" class="section-stack">
       <div class="card">
-        <div class="meta-label">Linha de Dependência (Cada camada da esquerda sustenta a próxima):</div>
+        <div class="meta-label">Cadeia Completa de Dependência (8 Camadas • 30+ Módulos • 150+ Protocolos e Ferramentas):</div>
         <div id="master-chain" class="scroll-strip" style="margin-top: 8px;"></div>
       </div>
 
       <div class="split-grid">
         <div class="card">
           <div class="header-top" style="padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px;">
-            <h2>Árvore Hierárquica: Infraestrutura, Suporte &amp; DevOps</h2>
-            <input id="tree-search" type="search" class="search-input" placeholder="Filtrar nó (ex: DNS, RAID, Docker, GPO)..." />
+            <div>
+              <h2>Árvore Geral Detalhada (3 Níveis Técnicos)</h2>
+              <p class="subtitle">Camada → Subsistema → Componentes/Protocolos. Clique em qualquer bloco para ver checklist e dicas.</p>
+            </div>
+            <input id="tree-search" type="search" class="search-input" placeholder="Buscar (ex: Kerberos, Inodes, CIDR, OOM, SPF, RAID 6)..." />
           </div>
           <div id="master-tree-container"></div>
         </div>
@@ -71,17 +80,17 @@
       </div>
     </section>
 
-    <!-- TAB 2: DEVOPS -->
+    <!-- TAB 2: DEVOPS & CLOUD -->
     <section id="panel-devops" class="section-stack hidden">
       <div class="card">
         <div class="header-top">
           <div>
-            <h2>Esteira DevOps Completa (Loop Contínuo)</h2>
+            <h2>Esteira DevOps, DevSecOps &amp; SRE (Loop Contínuo)</h2>
             <p class="subtitle" style="margin-top: 4px;">
-              DevOps automatiza o caminho entre o <strong>Dev (código)</strong> e o <strong>Ops (operação)</strong>. Clique em cada etapa para ver o que dispara a próxima.
+              Clique em cada etapa para entender os gatilhos automáticos, ferramentas, segurança Shift-Left e estratégias sem downtime.
             </p>
           </div>
-          <span class="tag-pill">Git → CI → Docker → IaC → CD/K8s → Observabilidade</span>
+          <span class="tag-pill">Git → CI/DevSecOps → Docker → IaC → CD/GitOps/K8s → SRE</span>
         </div>
       </div>
 
@@ -93,34 +102,49 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom: 12px;">As 3 Comparações de DevOps Campeãs de Prova</h3>
+        <h3 style="margin-bottom: 12px;">As 6 Comparações de Infra Moderna &amp; DevOps que Mais Caem em Prova</h3>
         <div class="cards-3">
           <div class="meta-box">
-            <strong>VM vs. Container (Docker)</strong>
-            <p class="subtitle" style="margin-top: 6px;"><strong>VM:</strong> virtualiza hardware e carrega um SO completo (pesada, sobe em minutos).</p>
-            <p class="subtitle" style="margin-top: 4px;"><strong>Container:</strong> compartilha o kernel Linux do host e isola só app + dependências (leve, sobe em segundos).</p>
+            <strong>1. VM vs. Container (Docker)</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>VM:</strong> virtualiza hardware e sobe um SO completo (GBs, leva minutos).</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>Container:</strong> compartilha o kernel do host via Namespaces/Cgroups (MBs, sobe em segundos).</p>
           </div>
           <div class="meta-box">
-            <strong>Terraform vs. Ansible (IaC)</strong>
-            <p class="subtitle" style="margin-top: 6px;"><strong>Terraform:</strong> <em>provisiona</em> a infraestrutura na nuvem (cria VMs, VPC, bancos, firewalls).</p>
-            <p class="subtitle" style="margin-top: 4px;"><strong>Ansible:</strong> <em>configura</em> dentro do servidor já criado (instala pacotes, arquivos, usuários).</p>
+            <strong>2. Terraform vs. Ansible (IaC)</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>Terraform:</strong> declarativo com <em>State</em>; provisiona recursos Cloud (VPC, RDS, EKS).</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>Ansible:</strong> sem agente (SSH); configura pacotes, arquivos e serviços dentro do SO.</p>
           </div>
           <div class="meta-box">
-            <strong>CI vs. CD</strong>
-            <p class="subtitle" style="margin-top: 6px;"><strong>CI (Integração Contínua):</strong> compila e roda testes automáticos a cada push/PR.</p>
-            <p class="subtitle" style="margin-top: 4px;"><strong>CD (Entrega/Deploy Contínuo):</strong> publica a versão validada em homologação/produção sem downtime.</p>
+            <strong>3. Readiness vs. Liveness Probe (K8s)</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>Readiness:</strong> controla se o Pod pode receber tráfego do Service (sem matar).</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>Liveness:</strong> verifica se travou; se falhar, o Kubelet reinicia o container.</p>
+          </div>
+          <div class="meta-box">
+            <strong>4. Security Group vs. NACL (Cloud)</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>Security Group:</strong> na instância, <em>Stateful</em> (retorno automático), só regras Allow.</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>NACL:</strong> na Subnet, <em>Stateless</em> (exige liberar ida e volta), regras Allow e Deny.</p>
+          </div>
+          <div class="meta-box">
+            <strong>5. Forward Proxy vs. Reverse Proxy</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>Forward Proxy:</strong> controla saída de clientes internos para a internet.</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>Reverse Proxy (Nginx/ALB):</strong> fica na frente dos servidores (SSL, cache e balanceamento).</p>
+          </div>
+          <div class="meta-box">
+            <strong>6. SLI vs. SLO vs. SLA (SRE)</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>SLI:</strong> métrica real medida (ex.: 99,94%).</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>SLO:</strong> meta interna + Error Budget (99,9%). <strong>SLA:</strong> contrato externo com multa (99,5%).</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 3: TROUBLESHOOTING -->
+    <!-- TAB 3: TROUBLESHOOTING DECISION TREES (8 SCENARIOS) -->
     <section id="panel-troubleshoot" class="section-stack hidden">
       <div class="card">
         <div class="header-top">
           <div>
-            <h2>Simulador de Árvore de Decisão (Troubleshooting)</h2>
-            <p class="subtitle">Escolha um incidente clássico e responda <strong>SIM</strong> ou <strong>NÃO</strong> para isolar a camada exata da falha.</p>
+            <h2>Simulador de Árvores de Decisão (8 Incidentes Clássicos)</h2>
+            <p class="subtitle">Escolha o cenário e responda <strong>SIM</strong> ou <strong>NÃO</strong> em cada camada até isolar a causa raiz.</p>
           </div>
           <button id="btn-reset-ts" type="button" class="btn">Reiniciar cenário</button>
         </div>
@@ -134,19 +158,92 @@
         </div>
 
         <div class="card">
-          <h3 style="margin-bottom: 6px;">Ordem Lógica deste Diagnóstico</h3>
-          <p class="subtitle" style="margin-bottom: 12px;">Nunca pule etapas: vá sempre do escopo/físico até a aplicação.</p>
+          <h3 style="margin-bottom: 6px;">Roteiro Estruturado deste Cenário</h3>
+          <p class="subtitle" style="margin-bottom: 12px;">Ordem profissional de verificação esperada pelo avaliador:</p>
           <div id="ts-map-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 4: CHEAT SHEET -->
+    <!-- TAB 4: FULL EXAM SIMULATOR -->
+    <section id="panel-exam" class="section-stack hidden">
+      <div class="card">
+        <div class="header-top">
+          <div>
+            <h2>Simulador Interativo de Prova Técnica (Questões Completas com Cenário &amp; Logs)</h2>
+            <p class="subtitle">Filtre por domínio ou nível, ou sorteie uma bateria de 10 questões com cronômetro para simular a prova real.</p>
+          </div>
+          <div class="btn-row">
+            <select id="exam-area-filter" class="select-input" aria-label="Filtrar por área">
+              <option value="Todas">Todas as Áreas (24)</option>
+              <option value="Redes & Borda">Redes &amp; Borda</option>
+              <option value="Windows, AD & Suporte">Windows, AD &amp; Suporte</option>
+              <option value="Linux & Storage">Linux &amp; Storage</option>
+              <option value="Cloud & DevOps">Cloud &amp; DevOps</option>
+              <option value="Segurança & SRE/ITIL">Segurança &amp; SRE/ITIL</option>
+            </select>
+            <select id="exam-level-filter" class="select-input" aria-label="Filtrar por nível">
+              <option value="Todos">Todos os Níveis</option>
+              <option value="N1/Júnior">N1 / Júnior</option>
+              <option value="N2/Pleno">N2 / Pleno</option>
+              <option value="DevOps/SRE">DevOps / SRE</option>
+            </select>
+            <button id="btn-exam-random10" type="button" class="btn btn-primary">Sortear Prova (10 Questões)</button>
+            <button id="btn-exam-reset" type="button" class="btn">Zerar Placar</button>
+          </div>
+        </div>
+
+        <div class="stats-bar" style="margin-top: 14px;">
+          <div class="stat-card">
+            <div class="meta-label">Questões no Filtro</div>
+            <div id="stat-total" class="stat-val">24</div>
+          </div>
+          <div class="stat-card">
+            <div class="meta-label">Respondidas</div>
+            <div id="stat-answered" class="stat-val">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="meta-label">Acertos / Aproveitamento</div>
+            <div id="stat-score" class="stat-val" style="color: var(--success);">0 (0%)</div>
+          </div>
+          <div class="stat-card">
+            <div class="meta-label">Cronômetro de Prova</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+              <span id="stat-timer" class="stat-val">00:00</span>
+              <button id="btn-timer-toggle" type="button" class="btn" style="padding: 4px 9px;">Iniciar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="exam-questions-list" class="section-stack" style="margin-top: 0;"></div>
+    </section>
+
+    <!-- TAB 5: WAR ROOM TERMINAL SIMULATOR -->
+    <section id="panel-terminal" class="section-stack hidden">
+      <div class="card">
+        <div class="header-top">
+          <div>
+            <h2>Sala de Guerra (Terminal Lab) — Qual Comando Resolve o Incidente?</h2>
+            <p class="subtitle">Analise o chamado e a saída real do terminal e execute o comando exato de diagnóstico ou mitigação.</p>
+          </div>
+          <div class="btn-row">
+            <span id="term-score-badge" class="tag-pill" style="font-size: 12.5px;">Missões concluídas: 0 / 8</span>
+            <button id="btn-term-reset" type="button" class="btn">Reiniciar Missões</button>
+          </div>
+        </div>
+        <div id="term-mission-pills" class="scroll-strip"></div>
+      </div>
+
+      <div id="term-stage" class="card"></div>
+    </section>
+
+    <!-- TAB 6: CHEAT SHEET -->
     <section id="panel-cheatsheet" class="section-stack hidden">
       <div class="card">
         <div class="header-top">
-          <h2>Cola Rápida de Comandos, Portas &amp; Ferramentas</h2>
-          <input id="cheat-search" type="search" class="search-input" placeholder="Buscar comando ou porta (ex: 443, kubectl, ping)..." />
+          <h2>Cola Rápida (54 Comandos, Portas, Sub-redes CIDR &amp; Códigos HTTP)</h2>
+          <input id="cheat-search" type="search" class="search-input" placeholder="Buscar (ex: 504, /26, inodes, 4740, rollout)..." />
         </div>
         <div id="cheat-category-pills" class="scroll-strip"></div>
       </div>
@@ -154,20 +251,20 @@
       <div id="cheat-grid" class="cards-3"></div>
     </section>
 
-    <!-- TAB 5: LESSONS -->
+    <!-- TAB 7: LESSONS -->
     <section id="panel-lessons" class="section-stack hidden">
       <div class="card">
-        <h2>Trilha de Aprofundamento (7 Lessons Práticas no Repositório)</h2>
+        <h2>Trilha Completa de Aprofundamento (10 Lessons em Markdown)</h2>
         <p class="subtitle" style="margin-top: 4px;">
-          Cada Lesson abaixo está documentada na pasta <span class="code-chip">lessons/</span> deste repositório com teoria enxuta, analogias práticas, comandos essenciais e questões comentadas de prova técnica.
+          Inclui fundamentos, Cloud &amp; Bancos, Kubernetes/Terraform/SRE e o <strong>Caderno Completo com 30 Questões Comentadas + 5 Estudos de Caso Discursivos</strong> na pasta <span class="code-chip">lessons/</span>.
         </p>
       </div>
       <div id="lessons-grid" class="cards-lessons"></div>
     </section>
 
     <footer>
-      <span>Playbook de Estudo &amp; Portfólio — Infraestrutura, Suporte Técnico e DevOps</span>
-      <span>Pronto para GitHub Pages &amp; Docker</span>
+      <span>Playbook v2.0 — Infraestrutura, Suporte Técnico, Cloud &amp; DevOps</span>
+      <span>8 Camadas • 8 Árvores de Troubleshooting • Simulador de Prova • Terminal Lab</span>
     </footer>
   </div>
 
@@ -175,13 +272,16 @@
   <div id="mobile-modal" class="modal-backdrop hidden mobile-only">
     <div class="modal-sheet">
       <div class="header-top" style="padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;">
-        <span class="meta-label" style="margin: 0;">Detalhes do Nó</span>
+        <span class="meta-label" style="margin: 0;">Detalhes Técnicos</span>
         <button id="btn-close-modal" type="button" class="btn">Fechar</button>
       </div>
       <div id="mobile-detail-body"></div>
     </div>
   </div>
 
+  <script src="assets/js/data-tree.js"></script>
+  <script src="assets/js/data-simulators.js"></script>
+  <script src="assets/js/data-quiz.js"></script>
   <script src="assets/js/data.js"></script>
   <script src="assets/js/app.js"></script>
 </body>

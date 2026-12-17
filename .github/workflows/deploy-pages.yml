@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # ETAPA 1 (CI): Valida integridade dos arquivos e sintaxe JavaScript
+  # ETAPA 1 (CI): Valida integridade dos arquivos e sintaxe de todos os modulos JS
   ci-validate:
     name: "CI • Validar Sintaxe & Estrutura"
     runs-on: ubuntu-latest
@@ -29,12 +29,18 @@ jobs:
         run: |
           test -f index.html
           test -f assets/css/styles.css
+          test -f assets/js/data-tree.js
+          test -f assets/js/data-simulators.js
+          test -f assets/js/data-quiz.js
           test -f assets/js/data.js
           test -f assets/js/app.js
-          test -d lessons
+          test -f lessons/10-banco-de-questoes-completas.md
 
       - name: Validar sintaxe JavaScript
         run: |
+          node --check assets/js/data-tree.js
+          node --check assets/js/data-simulators.js
+          node --check assets/js/data-quiz.js
           node --check assets/js/data.js
           node --check assets/js/app.js
 

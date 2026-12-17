@@ -1,12 +1,29 @@
 (function () {
   const DATA = window.PLAYBOOK_DATA;
 
+  // Tree & DevOps state
   let selectedMasterId = DATA.layers[0].id;
   let expandedLayers = new Set(DATA.layers.map((l) => l.id));
   let selectedDevOpsId = DATA.devopsStages[0].id;
+
+  // Troubleshooting Decision Tree state
   let tsScenarioKey = "internet";
   let tsHistory = [];
   let tsCurrentId = DATA.tsScenarios.internet.start;
+
+  // Exam Simulator state
+  let examArea = "Todas";
+  let examLevel = "Todos";
+  let examRandomSubset = null; // Array of question IDs when random-10 is active
+  let examAnswers = {}; // { [questionId]: selectedOptionIndex }
+  let timerSeconds = 0;
+  let timerInterval = null;
+
+  // War Room Terminal Simulator state
+  let activeTermIdx = 0;
+  let termAttempts = {}; // { [challengeId]: choiceIndex }
+
+  // Cheat Sheet state
   let cheatCategory = "Todos";
 
   // Theme initialization
@@ -38,6 +55,14 @@
       .map((c) => `<span class="code-chip">${escapeHtml(c)}</span>`)
       .join("");
 
+    const subs = (item.subItems || [])
+      .map((s) => `<span class="tag-pill">${escapeHtml(s)}</span>`)
+      .join("");
+
+    const checks = (item.checklist || [])
+      .map((ck) => `<li>${escapeHtml(ck)}</li>`)
+      .join("");
+
     return `
       <div class="detail-box">
         <div style="padding-bottom: 10px; border-bottom: 1px solid var(--border);">
@@ -53,9 +78,18 @@
         <p style="margin: 0;">${escapeHtml(item.summary)}</p>
 
         ${
+          subs
+            ? `<div>
+                <div class="meta-label">Componentes &amp; Protocolos (3º Nível):</div>
+                <div class="chips-wrap">${subs}</div>
+              </div>`
+            : ""
+        }
+
+        ${
           item.comesFrom
             ? `<div class="meta-box">
-                <div class="meta-label">De onde começa / Depende de:</div>
+                <div class="meta-label">De onde começa / Pré-requisito:</div>
                 <div>${escapeHtml(item.comesFrom)}</div>
               </div>`
             : ""
@@ -66,6 +100,15 @@
             ? `<div class="meta-box">
                 <div class="meta-label" style="color: var(--primary);">O que puxa / Para onde vai:</div>
                 <div>${escapeHtml(item.leadsTo || item.pulls)}</div>
+              </div>`
+            : ""
+        }
+
+        ${
+          checks
+            ? `<div class="meta-box">
+                <div class="meta-label" style="color: var(--success);">Checklist de Diagnóstico &amp; Operação:</div>
+                <ul class="checklist-list">${checks}</ul>
               </div>`
             : ""
         }
@@ -92,6 +135,9 @@
     `;
   }
 
+  // =========================================================================
+  // TAB 1: MASTER TREE (8 LAYERS, 3 LEVELS)
+  // =========================================================================
   function renderMasterChain() {
     const el = document.getElementById("master-chain");
     el.innerHTML = DATA.layers
@@ -119,7 +165,10 @@
         if (!matchesLayer) return "";
 
         const children = layer.children.filter(
-          (c) => !q || JSON.stringify(c).toLowerCase().includes(q) || layer.title.toLowerCase().includes(q)
+          (c) =>
+            !q ||
+            JSON.stringify(c).toLowerCase().includes(q) ||
+            layer.title.toLowerCase().includes(q)
         );
         const expanded = q ? true : expandedLayers.has(layer.id);
         const active = selectedMasterId === layer.id;
@@ -134,7 +183,7 @@
                 <div class="header-top">
                   <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <span class="level-badge" style="background: rgba(59, 130, 246, 0.16); color: ${layer.color};">
-                      NÍVEL ${layer.step}
+                      CAMADA ${layer.step}
                     </span>
                     <strong>${escapeHtml(layer.title)}</strong>
                   </div>
@@ -152,6 +201,9 @@
                     ${children
                       .map((child) => {
                         const cActive = selectedMasterId === child.id;
+                        const subLeaves = (child.subItems || [])
+                          .map((s) => `<span class="subleaf-chip">${escapeHtml(s)}</span>`)
+                          .join("");
                         return `
                           <div class="tree-branch">
                             <button type="button" class="node-card ${cActive ? "active" : ""}" data-select-master="${child.id}">
@@ -162,6 +214,7 @@
                               <div class="subtitle" style="margin-top: 4px;">
                                 <strong style="color: ${layer.color};">Vai para:</strong> ${escapeHtml(child.leadsTo)}
                               </div>
+                              ${subLeaves ? `<div class="subleaf-wrap">${subLeaves}</div>` : ""}
                             </button>
                           </div>
                         `;
@@ -171,7 +224,7 @@
                 : ""
             }
 
-            ${idx < DATA.layers.length - 1 ? `<div class="flow-caption">↓ sustenta a próxima camada</div>` : ""}
+            ${idx < DATA.layers.length - 1 ? `<div class="flow-caption">↓ sustenta a Camada ${idx + 2}</div>` : ""}
           </div>
         `;
       })
@@ -192,11 +245,17 @@
     }
   }
 
+  // =========================================================================
+  // TAB 2: DEVOPS PIPELINE
+  // =========================================================================
   function renderDevOps() {
     const list = document.getElementById("devops-pipeline-list");
     list.innerHTML = DATA.devopsStages
       .map((stage, idx) => {
         const active = selectedDevOpsId === stage.id;
+        const subLeaves = (stage.subItems || [])
+          .map((s) => `<span class="subleaf-chip">${escapeHtml(s)}</span>`)
+          .join("");
         return `
           <button type="button" class="node-card ${active ? "active" : ""}" data-select-devops="${stage.id}">
             <div class="header-top">
@@ -211,6 +270,7 @@
             <div class="subtitle" style="margin-top: 6px;">
               <strong style="color: ${stage.color};">O que puxa →</strong> ${escapeHtml(stage.pulls)}
             </div>
+            ${subLeaves ? `<div class="subleaf-wrap">${subLeaves}</div>` : ""}
           </button>
           <div class="subtitle" style="text-align: center;">
             ${
@@ -234,6 +294,9 @@
     }
   }
 
+  // =========================================================================
+  // TAB 3: TROUBLESHOOTING DECISION TREES (8 SCENARIOS)
+  // =========================================================================
   function renderTroubleshooting() {
     const scenario = DATA.tsScenarios[tsScenarioKey];
     document.getElementById("ts-scenario-pills").innerHTML = Object.entries(DATA.tsScenarios)
@@ -248,7 +311,7 @@
 
     const bc = document.getElementById("ts-breadcrumbs");
     if (tsHistory.length === 0) {
-      bc.innerHTML = `<span class="subtitle">Início do diagnóstico: <strong>${escapeHtml(scenario.name)}</strong></span>`;
+      bc.innerHTML = `<span class="subtitle">Cenário ativo (${escapeHtml(scenario.category || "Diagnóstico")}): <strong>${escapeHtml(scenario.name)}</strong></span>`;
     } else {
       bc.innerHTML =
         tsHistory
@@ -266,10 +329,10 @@
       const cls = node.severity === "err" ? "alert-err" : node.severity === "warn" ? "alert-warn" : "alert-ok";
       card.innerHTML = `
         <div class="${cls}">
-          <div class="meta-label">Diagnóstico Concluído</div>
+          <div class="meta-label">Causa Raiz / Ação Isolada</div>
           <h3 style="margin: 4px 0 10px; font-size: 1.05rem;">${escapeHtml(node.title)}</h3>
-          <p style="margin: 0 0 8px;"><strong>Causa provável:</strong> ${escapeHtml(node.cause)}</p>
-          <p style="margin: 0 0 14px;"><strong>Como responder/agir:</strong> ${escapeHtml(node.action)}</p>
+          <p style="margin: 0 0 8px;"><strong>Diagnóstico técnico:</strong> ${escapeHtml(node.cause)}</p>
+          <p style="margin: 0 0 14px;"><strong>Como agir e responder na prova:</strong> ${escapeHtml(node.action)}</p>
           <div class="btn-row">
             <button type="button" id="ts-back" class="btn">← Voltar 1 passo</button>
             <button type="button" id="ts-restart-inline" class="btn btn-primary">Testar outro caminho</button>
@@ -282,7 +345,7 @@
           <div class="meta-label" style="color: var(--primary);">${escapeHtml(node.layer)}</div>
           <h3 style="margin: 6px 0 12px; font-size: 1.05rem;">${escapeHtml(node.question)}</h3>
           <div style="margin-bottom: 14px;">
-            <span class="subtitle">Verificação recomendada: </span>
+            <span class="subtitle">Comando / Verificação: </span>
             <span class="code-chip">${escapeHtml(node.command)}</span>
           </div>
           <div class="btn-row">
@@ -307,13 +370,242 @@
       .join("");
   }
 
+  // =========================================================================
+  // TAB 4: FULL EXAM SIMULATOR
+  // =========================================================================
+  function getFilteredQuestions() {
+    let list = DATA.examQuestions || [];
+    if (examRandomSubset) {
+      return examRandomSubset
+        .map((id) => list.find((q) => q.id === id))
+        .filter(Boolean);
+    }
+    return list.filter((q) => {
+      const areaOk = examArea === "Todas" || q.area === examArea;
+      const lvlOk = examLevel === "Todos" || q.level === examLevel;
+      return areaOk && lvlOk;
+    });
+  }
+
+  function renderExam() {
+    const questions = getFilteredQuestions();
+    let answeredCount = 0;
+    let correctCount = 0;
+
+    questions.forEach((q) => {
+      if (examAnswers[q.id] !== undefined) {
+        answeredCount++;
+        if (examAnswers[q.id] === q.correct) correctCount++;
+      }
+    });
+
+    const pct = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+    document.getElementById("stat-total").textContent = String(questions.length);
+    document.getElementById("stat-answered").textContent = `${answeredCount} / ${questions.length}`;
+    document.getElementById("stat-score").textContent = `${correctCount} (${pct}%)`;
+
+    const letters = ["A", "B", "C", "D"];
+    const container = document.getElementById("exam-questions-list");
+
+    if (questions.length === 0) {
+      container.innerHTML = `<div class="card"><p class="subtitle">Nenhuma questão encontrada para a combinação selecionada. Altere os filtros acima.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = questions
+      .map((q, idx) => {
+        const chosen = examAnswers[q.id];
+        const isAnswered = chosen !== undefined;
+
+        const optsHtml = q.options
+          .map((optText, optIdx) => {
+            let cls = "quiz-option";
+            if (isAnswered) {
+              if (optIdx === q.correct) cls += " correct";
+              else if (optIdx === chosen && chosen !== q.correct) cls += " wrong";
+            }
+            return `
+              <button type="button" class="${cls}" data-exam-q="${q.id}" data-exam-opt="${optIdx}" ${isAnswered ? "disabled" : ""}>
+                <span class="opt-letter">${letters[optIdx]}</span>
+                <span>${escapeHtml(optText)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        return `
+          <article class="card" style="display: flex; flex-direction: column; gap: 12px;">
+            <div class="header-top">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span class="level-badge" style="background: rgba(59, 130, 246, 0.16); color: var(--primary);">
+                  Questão ${idx + 1} (${escapeHtml(q.id)})
+                </span>
+                <span class="tag-pill">${escapeHtml(q.area)}</span>
+                <span class="tag-pill">${escapeHtml(q.level)}</span>
+              </div>
+              ${
+                isAnswered
+                  ? `<span class="level-badge" style="background: ${chosen === q.correct ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)"}; color: ${chosen === q.correct ? "var(--success)" : "var(--danger)"};">
+                      ${chosen === q.correct ? "✓ Acertou" : `✗ Gabarito: ${letters[q.correct]}`}
+                    </span>`
+                  : ""
+              }
+            </div>
+
+            <p class="subtitle" style="color: var(--text); margin: 0;"><strong>Cenário:</strong> ${escapeHtml(q.scenario)}</p>
+
+            ${
+              q.snippet
+                ? `<div class="terminal-box">${escapeHtml(q.snippet)}</div>`
+                : ""
+            }
+
+            <h3 style="font-size: 1rem;">${escapeHtml(q.question)}</h3>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              ${optsHtml}
+            </div>
+
+            ${
+              isAnswered
+                ? `<div class="${chosen === q.correct ? "alert-ok" : "alert-warn"}">
+                    <strong style="display: block; margin-bottom: 4px;">Comentário do Professor (Alternativa ${letters[q.correct]}):</strong>
+                    <span>${escapeHtml(q.explanation)}</span>
+                  </div>`
+                : ""
+            }
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  function updateTimerDisplay() {
+    const mins = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const secs = String(timerSeconds % 60).padStart(2, "0");
+    document.getElementById("stat-timer").textContent = `${mins}:${secs}`;
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById("btn-timer-toggle");
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.textContent = "Retomar";
+    } else {
+      timerInterval = setInterval(() => {
+        timerSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+      btn.textContent = "Pausar";
+    }
+  }
+
+  // =========================================================================
+  // TAB 5: WAR ROOM TERMINAL SIMULATOR
+  // =========================================================================
+  function renderTerminalLab() {
+    const challenges = DATA.terminalChallenges || [];
+    const solvedCount = challenges.filter(
+      (c) => termAttempts[c.id] !== undefined && c.choices[termAttempts[c.id]].ok
+    ).length;
+
+    document.getElementById("term-score-badge").textContent =
+      `Missões resolvidas: ${solvedCount} / ${challenges.length}`;
+
+    document.getElementById("term-mission-pills").innerHTML = challenges
+      .map((ch, i) => {
+        const att = termAttempts[ch.id];
+        const ok = att !== undefined && ch.choices[att].ok;
+        const prefix = ok ? "✓ " : "";
+        return `
+          <button type="button" class="btn pill-btn" data-term-idx="${i}" aria-pressed="${i === activeTermIdx}">
+            ${prefix}M0${i + 1}: ${escapeHtml(ch.badge)}
+          </button>
+        `;
+      })
+      .join("");
+
+    const cur = challenges[activeTermIdx] || challenges[0];
+    const pickedIdx = termAttempts[cur.id];
+    const pickedChoice = pickedIdx !== undefined ? cur.choices[pickedIdx] : null;
+
+    document.getElementById("term-stage").innerHTML = `
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="header-top">
+          <div>
+            <span class="eyebrow" style="color: var(--primary);">${escapeHtml(cur.badge)}</span>
+            <h3 style="margin-top: 4px; font-size: 1.08rem;">${escapeHtml(cur.title)}</h3>
+          </div>
+          ${
+            activeTermIdx < challenges.length - 1
+              ? `<button type="button" id="btn-next-mission" class="btn">Próxima Missão →</button>`
+              : ""
+          }
+        </div>
+
+        <p style="margin: 0;"><strong>Chamado aberto:</strong> ${escapeHtml(cur.ticket)}</p>
+
+        <div class="terminal-box">
+          <div class="terminal-header">
+            <span class="term-dot" style="background: #ef4444;"></span>
+            <span class="term-dot" style="background: #f59e0b;"></span>
+            <span class="term-dot" style="background: #10b981;"></span>
+            <span>war-room-shell — incidente ativo</span>
+          </div>${escapeHtml(cur.terminalPrompt)}</div>
+
+        <div>
+          <div class="meta-label" style="margin-bottom: 8px;">Escolha o comando exato para executar no terminal:</div>
+          <div class="cards-lessons">
+            ${cur.choices
+              .map((choice, cIdx) => {
+                let cls = "quiz-option";
+                if (pickedIdx === cIdx) {
+                  cls += choice.ok ? " correct" : " wrong";
+                }
+                return `
+                  <button type="button" class="${cls}" data-term-run="${cIdx}">
+                    <span class="code-chip" style="margin: 0;">$ ${escapeHtml(choice.cmd)}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+
+        ${
+          pickedChoice
+            ? `<div class="${pickedChoice.ok ? "alert-ok" : "alert-err"}">
+                <strong style="display: block; margin-bottom: 6px;">
+                  ${pickedChoice.ok ? "✓ Incidente Resolvido com Sucesso!" : "✗ Comando Inadequado ou Perigoso — Tente Outro:"}
+                </strong>
+                <div class="terminal-box" style="margin-top: 6px;">${escapeHtml(pickedChoice.out)}</div>
+              </div>`
+            : ""
+        }
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // TAB 6 & 7: CHEAT SHEET & LESSONS
+  // =========================================================================
   function renderCheatSheet() {
-    const cats = ["Todos", "Redes", "Portas", "Linux", "Windows", "DevOps"];
+    const cats = [
+      "Todos",
+      "Redes",
+      "Portas",
+      "Sub-redes & HTTP",
+      "Linux",
+      "Windows & AD",
+      "Docker & K8s",
+      "Git & IaC"
+    ];
     document.getElementById("cheat-category-pills").innerHTML = cats
       .map(
         (c) => `
         <button type="button" class="btn pill-btn" data-cheat-cat="${c}" aria-pressed="${c === cheatCategory}">
-          ${c}
+          ${escapeHtml(c)}
         </button>
       `
       )
@@ -343,7 +635,7 @@
           </div>
         `
         )
-        .join("") || `<p class="subtitle">Nenhum comando encontrado.</p>`;
+        .join("") || `<p class="subtitle">Nenhum item encontrado.</p>`;
   }
 
   function renderLessons() {
@@ -361,7 +653,7 @@
               ${l.topics.map((t) => `<span class="tag-pill">${escapeHtml(t)}</span>`).join("")}
             </div>
             <a class="btn" href="${escapeHtml(l.file)}" target="_blank" rel="noopener">
-              Abrir arquivo (${escapeHtml(l.file)})
+              Abrir aula (${escapeHtml(l.file)})
             </a>
           </div>
         </div>
@@ -383,7 +675,7 @@
     document.querySelectorAll("[data-tab]").forEach((btn) => {
       btn.setAttribute("aria-selected", btn.dataset.tab === tab ? "true" : "false");
     });
-    ["master", "devops", "troubleshoot", "cheatsheet", "lessons"].forEach((id) => {
+    ["master", "devops", "troubleshoot", "exam", "terminal", "cheatsheet", "lessons"].forEach((id) => {
       document.getElementById(`panel-${id}`).classList.toggle("hidden", id !== tab);
     });
     const isMaster = tab === "master";
@@ -391,6 +683,9 @@
     document.getElementById("btn-collapse-all").classList.toggle("hidden", !isMaster);
   }
 
+  // =========================================================================
+  // GLOBAL EVENT DELEGATION
+  // =========================================================================
   document.addEventListener("click", (e) => {
     const tabBtn = e.target.closest("[data-tab]");
     if (tabBtn) {
@@ -471,6 +766,78 @@
       return;
     }
 
+    // Exam option click
+    const examOpt = e.target.closest("[data-exam-q]");
+    if (examOpt) {
+      const qId = examOpt.dataset.examQ;
+      const optIdx = Number(examOpt.dataset.examOpt);
+      if (examAnswers[qId] === undefined) {
+        examAnswers[qId] = optIdx;
+        renderExam();
+      }
+      return;
+    }
+
+    if (e.target.closest("#btn-exam-random10")) {
+      const pool = [...DATA.examQuestions];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      examRandomSubset = pool.slice(0, 10).map((q) => q.id);
+      examAnswers = {};
+      timerSeconds = 0;
+      updateTimerDisplay();
+      if (!timerInterval) toggleTimer();
+      renderExam();
+      return;
+    }
+
+    if (e.target.closest("#btn-exam-reset")) {
+      examRandomSubset = null;
+      examAnswers = {};
+      if (timerInterval) toggleTimer();
+      timerSeconds = 0;
+      updateTimerDisplay();
+      document.getElementById("btn-timer-toggle").textContent = "Iniciar";
+      renderExam();
+      return;
+    }
+
+    if (e.target.closest("#btn-timer-toggle")) {
+      toggleTimer();
+      return;
+    }
+
+    // Terminal simulator events
+    const termPill = e.target.closest("[data-term-idx]");
+    if (termPill) {
+      activeTermIdx = Number(termPill.dataset.termIdx);
+      renderTerminalLab();
+      return;
+    }
+
+    const termRun = e.target.closest("[data-term-run]");
+    if (termRun) {
+      const cur = DATA.terminalChallenges[activeTermIdx];
+      termAttempts[cur.id] = Number(termRun.dataset.termRun);
+      renderTerminalLab();
+      return;
+    }
+
+    if (e.target.closest("#btn-next-mission")) {
+      activeTermIdx = (activeTermIdx + 1) % DATA.terminalChallenges.length;
+      renderTerminalLab();
+      return;
+    }
+
+    if (e.target.closest("#btn-term-reset")) {
+      termAttempts = {};
+      activeTermIdx = 0;
+      renderTerminalLab();
+      return;
+    }
+
     const cheatBtn = e.target.closest("[data-cheat-cat]");
     if (cheatBtn) {
       cheatCategory = cheatBtn.dataset.cheatCat;
@@ -498,9 +865,24 @@
   document.getElementById("tree-search").addEventListener("input", renderMasterTree);
   document.getElementById("cheat-search").addEventListener("input", renderCheatSheet);
 
+  document.getElementById("exam-area-filter").addEventListener("change", (e) => {
+    examArea = e.target.value;
+    examRandomSubset = null;
+    renderExam();
+  });
+
+  document.getElementById("exam-level-filter").addEventListener("change", (e) => {
+    examLevel = e.target.value;
+    examRandomSubset = null;
+    renderExam();
+  });
+
+  // Initial render
   renderMasterTree();
   renderDevOps();
   renderTroubleshooting();
+  renderExam();
+  renderTerminalLab();
   renderCheatSheet();
   renderLessons();
 })();
