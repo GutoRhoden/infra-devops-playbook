@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Guia interativo com árvores de dependência, fluxos de DevOps, simulador de Troubleshooting e Lessons práticas para testes técnicos de Infraestrutura e Suporte." />
+  <title>Infra, Suporte &amp; DevOps Playbook — Árvores de Fluxo &amp; Troubleshooting</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div class="eyebrow">
+            <span class="dot" style="background: var(--primary);"></span>
+            Playbook Técnico • Infraestrutura, Suporte &amp; DevOps
+          </div>
+          <h1>Árvores de Fluxo, Troubleshooting &amp; Lessons</h1>
+          <p class="subtitle">
+            Entenda <strong>de onde começa</strong>, <strong>o que puxa o quê</strong> e <strong>como diagnosticar em camadas</strong> — clique em qualquer nó para abrir detalhes, comandos e dicas de prova.
+          </p>
+        </div>
+        <div class="btn-row">
+          <button id="btn-expand-all" type="button" class="btn">Expandir tudo</button>
+          <button id="btn-collapse-all" type="button" class="btn">Recolher</button>
+          <button id="btn-theme" type="button" class="btn" aria-label="Alternar tema claro/escuro">Alternar Tema</button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav role="tablist" aria-label="Seções do Playbook" class="scroll-strip">
+        <button role="tab" aria-selected="true" data-tab="master" class="btn tab-btn">
+          1. Árvore Geral (Do Cabo à Nuvem)
+        </button>
+        <button role="tab" aria-selected="false" data-tab="devops" class="btn tab-btn">
+          2. Fluxo DevOps (Código → Produção)
+        </button>
+        <button role="tab" aria-selected="false" data-tab="troubleshoot" class="btn tab-btn">
+          3. Simulador de Troubleshooting
+        </button>
+        <button role="tab" aria-selected="false" data-tab="cheatsheet" class="btn tab-btn">
+          4. Cola Rápida (Comandos &amp; Portas)
+        </button>
+        <button role="tab" aria-selected="false" data-tab="lessons" class="btn tab-btn">
+          5. Trilha de Lessons (7 Aulas)
+        </button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: MASTER TREE -->
+    <section id="panel-master" class="section-stack">
+      <div class="card">
+        <div class="meta-label">Linha de Dependência (Cada camada da esquerda sustenta a próxima):</div>
+        <div id="master-chain" class="scroll-strip" style="margin-top: 8px;"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="header-top" style="padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px;">
+            <h2>Árvore Hierárquica: Infraestrutura, Suporte &amp; DevOps</h2>
+            <input id="tree-search" type="search" class="search-input" placeholder="Filtrar nó (ex: DNS, RAID, Docker, GPO)..." />
+          </div>
+          <div id="master-tree-container"></div>
+        </div>
+
+        <aside class="desktop-only sticky-pane">
+          <div id="desktop-detail" class="card"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEVOPS -->
+    <section id="panel-devops" class="section-stack hidden">
+      <div class="card">
+        <div class="header-top">
+          <div>
+            <h2>Esteira DevOps Completa (Loop Contínuo)</h2>
+            <p class="subtitle" style="margin-top: 4px;">
+              DevOps automatiza o caminho entre o <strong>Dev (código)</strong> e o <strong>Ops (operação)</strong>. Clique em cada etapa para ver o que dispara a próxima.
+            </p>
+          </div>
+          <span class="tag-pill">Git → CI → Docker → IaC → CD/K8s → Observabilidade</span>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div id="devops-pipeline-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        <aside class="desktop-only sticky-pane">
+          <div id="devops-desktop-detail" class="card"></div>
+        </aside>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom: 12px;">As 3 Comparações de DevOps Campeãs de Prova</h3>
+        <div class="cards-3">
+          <div class="meta-box">
+            <strong>VM vs. Container (Docker)</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>VM:</strong> virtualiza hardware e carrega um SO completo (pesada, sobe em minutos).</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>Container:</strong> compartilha o kernel Linux do host e isola só app + dependências (leve, sobe em segundos).</p>
+          </div>
+          <div class="meta-box">
+            <strong>Terraform vs. Ansible (IaC)</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>Terraform:</strong> <em>provisiona</em> a infraestrutura na nuvem (cria VMs, VPC, bancos, firewalls).</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>Ansible:</strong> <em>configura</em> dentro do servidor já criado (instala pacotes, arquivos, usuários).</p>
+          </div>
+          <div class="meta-box">
+            <strong>CI vs. CD</strong>
+            <p class="subtitle" style="margin-top: 6px;"><strong>CI (Integração Contínua):</strong> compila e roda testes automáticos a cada push/PR.</p>
+            <p class="subtitle" style="margin-top: 4px;"><strong>CD (Entrega/Deploy Contínuo):</strong> publica a versão validada em homologação/produção sem downtime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TROUBLESHOOTING -->
+    <section id="panel-troubleshoot" class="section-stack hidden">
+      <div class="card">
+        <div class="header-top">
+          <div>
+            <h2>Simulador de Árvore de Decisão (Troubleshooting)</h2>
+            <p class="subtitle">Escolha um incidente clássico e responda <strong>SIM</strong> ou <strong>NÃO</strong> para isolar a camada exata da falha.</p>
+          </div>
+          <button id="btn-reset-ts" type="button" class="btn">Reiniciar cenário</button>
+        </div>
+        <div id="ts-scenario-pills" class="scroll-strip"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div id="ts-breadcrumbs" class="chips-wrap" style="margin-bottom: 12px;"></div>
+          <div id="ts-current-card"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 6px;">Ordem Lógica deste Diagnóstico</h3>
+          <p class="subtitle" style="margin-bottom: 12px;">Nunca pule etapas: vá sempre do escopo/físico até a aplicação.</p>
+          <div id="ts-map-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CHEAT SHEET -->
+    <section id="panel-cheatsheet" class="section-stack hidden">
+      <div class="card">
+        <div class="header-top">
+          <h2>Cola Rápida de Comandos, Portas &amp; Ferramentas</h2>
+          <input id="cheat-search" type="search" class="search-input" placeholder="Buscar comando ou porta (ex: 443, kubectl, ping)..." />
+        </div>
+        <div id="cheat-category-pills" class="scroll-strip"></div>
+      </div>
+
+      <div id="cheat-grid" class="cards-3"></div>
+    </section>
+
+    <!-- TAB 5: LESSONS -->
+    <section id="panel-lessons" class="section-stack hidden">
+      <div class="card">
+        <h2>Trilha de Aprofundamento (7 Lessons Práticas no Repositório)</h2>
+        <p class="subtitle" style="margin-top: 4px;">
+          Cada Lesson abaixo está documentada na pasta <span class="code-chip">lessons/</span> deste repositório com teoria enxuta, analogias práticas, comandos essenciais e questões comentadas de prova técnica.
+        </p>
+      </div>
+      <div id="lessons-grid" class="cards-lessons"></div>
+    </section>
+
+    <footer>
+      <span>Playbook de Estudo &amp; Portfólio — Infraestrutura, Suporte Técnico e DevOps</span>
+      <span>Pronto para GitHub Pages &amp; Docker</span>
+    </footer>
+  </div>
+
+  <!-- Mobile Detail Sheet -->
+  <div id="mobile-modal" class="modal-backdrop hidden mobile-only">
+    <div class="modal-sheet">
+      <div class="header-top" style="padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;">
+        <span class="meta-label" style="margin: 0;">Detalhes do Nó</span>
+        <button id="btn-close-modal" type="button" class="btn">Fechar</button>
+      </div>
+      <div id="mobile-detail-body"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

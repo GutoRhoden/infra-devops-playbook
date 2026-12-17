@@ -1,0 +1,64 @@
+name: CI/CD — Validate & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  # ETAPA 1 (CI): Valida integridade dos arquivos e sintaxe JavaScript
+  ci-validate:
+    name: "CI • Validar Sintaxe & Estrutura"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Validar arquivos obrigatorios
+        run: |
+          test -f index.html
+          test -f assets/css/styles.css
+          test -f assets/js/data.js
+          test -f assets/js/app.js
+          test -d lessons
+
+      - name: Validar sintaxe JavaScript
+        run: |
+          node --check assets/js/data.js
+          node --check assets/js/app.js
+
+  # ETAPA 2 (CD): Publica automaticamente no GitHub Pages quando houver push na main
+  cd-deploy-pages:
+    name: "CD • Deploy no GitHub Pages"
+    needs: ci-validate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Empacotar artefato web
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
